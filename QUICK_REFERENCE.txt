@@ -1,0 +1,194 @@
+"""
+SVG Simulink Logic Tracer - Quick Reference
+============================================
+
+PROJECT STRUCTURE:
+------------------
+app.py              - Main Streamlit application (UI)
+svg_parser.py       - The "Eyes" (SVG parsing with svgelements)
+line_follower.py    - The "Brain" (path tracing with networkx)
+visualizer.py       - Plotly visualizations
+test_parser.py      - Testing script (no UI)
+requirements.txt    - Python dependencies
+start.sh            - Quick start script
+
+QUICK START:
+------------
+1. Install: ./start.sh
+   OR: pip install -r requirements.txt
+2. Run: streamlit run app.py
+3. Upload SVG file
+4. Download Excel results
+
+KEY COMPONENTS:
+---------------
+
+1. VISION SYSTEM (svg_parser.py)
+   - Uses svgelements for geometric parsing
+   - Extracts absolute coordinates (handles transforms)
+   - Classifies nodes: input/output/intermediate
+   - Connects lines to nodes by proximity
+
+2. NAVIGATION SYSTEM (line_follower.py)
+   - Uses networkx for graph building
+   - BFS algorithm for path tracing
+   - Auto pass-through intermediate nodes
+   - Finds all Input → Output mappings
+
+3. VISUALIZATIONS (visualizer.py)
+   - Sankey diagram (flow visualization)
+   - Network graph (interactive)
+   - Connection matrix (heatmap)
+   - Path length histogram
+
+NODE CLASSIFICATION:
+--------------------
+Output:       CmmRtm*, CmmUsrIf*
+Input:        CmmMod*, CmmSig*, *_*, camelCase
+Intermediate: AND, OR, Switch, DC, numbers, True, False, etc.
+
+CONFIGURATION:
+--------------
+Connection Threshold: 50px (default)
+  - Increase if missing connections
+  - Decrease if too many connections
+
+Alternative Path Finding: OFF (default)
+  - Enable for more comprehensive search
+  - Slower on large diagrams
+
+COMMON COMMANDS:
+----------------
+# Start application
+streamlit run app.py
+
+# Test without UI
+python test_parser.py your_file.svg
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Make start script executable
+chmod +x start.sh
+
+EXCEL EXPORT SHEETS:
+--------------------
+1. Mappings         - Output → Input relationships
+2. Detailed Paths   - Complete paths with intermediate nodes
+3. All Nodes        - Node list with coordinates and types
+4. All Connections  - All detected line connections
+5. Statistics       - Graph metrics and counts
+
+TROUBLESHOOTING:
+----------------
+No mappings found:
+  → Increase connection threshold to 75-100px
+  → Check node names match classification rules
+  
+Wrong connections:
+  → Decrease connection threshold to 30-40px
+  → Enable debug info to verify
+  
+Slow performance:
+  → Disable alternative path finding
+  → Split large diagrams
+
+Import errors:
+  → Activate virtual environment
+  → Reinstall: pip install -r requirements.txt
+
+METRICS EXPLAINED:
+------------------
+Total Nodes:        All text elements found
+Total Edges:        All confirmed connections
+Mappings Found:     Unique Input → Output pairs
+Isolated Nodes:     Nodes with no connections
+Input Nodes:        Signal sources
+Output Nodes:       Signal destinations
+Intermediate Nodes: Logic blocks (pass-through)
+
+BEST PRACTICES:
+---------------
+1. Export SVGs at high quality from Simulink
+2. Use consistent naming (CmmRtm, CmmMod, etc.)
+3. Start with default settings (50px threshold)
+4. Enable debug info for complex diagrams
+5. Export to Excel for detailed analysis
+6. Use visualizations to verify connections
+
+FILE LOCATIONS:
+---------------
+Main app:           /Users/realtanzy/Desktop/MBRDI/SVG_Parser/
+Virtual env:        /Users/realtanzy/Desktop/MBRDI/SVG_Parser/venv/
+Config:             /Users/realtanzy/Desktop/MBRDI/SVG_Parser/.streamlit/
+Documentation:      README.md, USAGE_GUIDE.md
+
+DEPENDENCIES:
+-------------
+streamlit==1.29.0   - Web application framework
+pandas==2.1.4       - Data manipulation
+openpyxl==3.1.2     - Excel export
+plotly==5.18.0      - Interactive visualizations
+networkx==3.2.1     - Graph algorithms
+svgelements==1.9.6  - SVG geometric parsing
+
+ALGORITHM FLOW:
+---------------
+1. Parse SVG → Extract coordinates (svgelements.bbox())
+2. Classify nodes → Determine type (input/output/intermediate)
+3. Connect nodes → Match lines to nodes (distance < threshold)
+4. Build graph → Create NetworkX DiGraph
+5. Trace paths → BFS from inputs to outputs
+6. Export results → Excel + Visualizations
+
+KEY FEATURES:
+-------------
+✓ Handles nested <g> transforms
+✓ Absolute coordinate calculation
+✓ Automatic node classification
+✓ Pass-through intermediate nodes
+✓ Multiple visualization types
+✓ Excel export with 5 sheets
+✓ Interactive UI with real-time feedback
+✓ Configurable connection threshold
+✓ Debug mode for troubleshooting
+
+TECHNICAL DETAILS:
+------------------
+Connection Detection:
+  - Euclidean distance: sqrt((x1-x2)² + (y1-y2)²)
+  - Default threshold: 50 pixels
+  - Bidirectional matching (line start/end to nodes)
+
+Path Tracing:
+  - BFS with cycle detection
+  - Queue: (current_node, path_so_far)
+  - Stops at output nodes
+  - Continues through intermediate nodes
+
+Transform Handling:
+  - svgelements applies all parent transforms
+  - bbox() returns absolute coordinates
+  - No manual matrix multiplication needed
+
+SUPPORTED ELEMENTS:
+-------------------
+Text:      <text> - Signal names and block labels
+Polyline:  <polyline> - Wire connections
+Path:      <path> - Wire connections
+Line:      <line> - Wire connections
+
+CONTACTS & INFO:
+----------------
+Project:    SVG Simulink Logic Tracer
+Purpose:    Parse Simulink SVG files and trace signal flow
+Approach:   "Robot line follower" with geometric analysis
+Libraries:  svgelements (vision) + networkx (navigation)
+Status:     Production-ready
+
+VERSION INFO:
+-------------
+Python:     3.8+
+Streamlit:  1.29.0
+Date:       November 2025
+"""
